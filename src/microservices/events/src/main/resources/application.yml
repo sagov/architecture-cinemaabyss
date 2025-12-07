@@ -6,19 +6,19 @@ spring:
     stream:
       bindings:
         user:
-          destination: event.user
+          destination: user-events
         payment:
-          destination: event.payment
+          destination: payment-events
         movie:
-          destination: event.movie
+          destination: movie-events
         movieConsumerProcess-in-0:
-          destination: event.movie
+          destination: movie-events
           group: EventMovieGroup
         userConsumerProcess-in-0:
-          destination: event.user
+          destination: user-events
           group: EventUserGroup
         paymentConsumerProcess-in-0:
-          destination: event.payment
+          destination: payment-events
           group: EventPaymentGroup
     function:
       definition: movieConsumerProcess;userConsumerProcess;paymentConsumerProcess
