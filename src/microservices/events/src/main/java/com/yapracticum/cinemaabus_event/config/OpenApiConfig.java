@@ -1,0 +1,34 @@
+package com.yapracticum.cinemaabus_event.config;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.servers.Server;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Contact;
+import io.swagger.v3.oas.models.info.Info;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@OpenAPIDefinition(servers = {@Server(url = "/", description = "Default Server URL")})
+@Configuration
+public class OpenApiConfig {
+
+  @Value("${spring.application.name}")
+  private String name;
+
+  @Bean
+  public OpenAPI openAPI() {
+
+    return new OpenAPI()
+
+            .info(
+            new Info()
+                .title(name)
+                .contact(
+                    new Contact()
+                        .name("CinemaBus")
+                        .url("https://cinemabus.com/")
+                        .email("info@cinemabus.com")));
+  }
+
+}
