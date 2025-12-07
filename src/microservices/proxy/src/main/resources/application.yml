@@ -20,6 +20,10 @@ spring:
                     canary:
                       uri: ${MOVIES_SERVICE_URL}
                       weight: ${MOVIES_MIGRATION_PERCENT:0}
+            - id: monolit
+              uri: ${MONOLITH_URL}
+              predicates:
+                - Path=/health, /api/users, /api/payments, /api/subscriptions
 
 
 logging:
