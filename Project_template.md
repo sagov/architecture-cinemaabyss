@@ -60,6 +60,11 @@
 Необходимые тесты для проверки этого API вызываются при запуске npm run test:local из папки tests/postman 
 Приложите скриншот тестов и скриншот состояния топиков Kafka из UI http://localhost:8090 
 
+![test screen](docs/test_screen.png)
+![ui_kafka_screen1](docs/ui_kafka_screen1.png)
+![ui_kafka_screen2](docs/ui_kafka_screen2.png)
+![ui_kafka_screen3](docs/ui_kafka_screen3.png)
+
 # Задание 3
 
 Команда начала переезд в Kubernetes для лучшего масштабирования и повышения надежности. 
