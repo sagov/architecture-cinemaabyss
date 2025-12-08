@@ -4,33 +4,22 @@ spring:
 
   cloud:
     gateway:
-      server:
-        webflux:
-          routes:
-            - id: movies-service
-              uri: no://op
-              predicates:
-                - Path=/api/movies/**, /api/movies
-              filters:
-                - name: CanaryRouteFilter
-                  args:
-                    enabled: ${GRADUAL_MIGRATION:false}
-                    primary:
-                      uri: ${MONOLITH_URL}
-                    canary:
-                      uri: ${MOVIES_SERVICE_URL}
-                      weight: ${MOVIES_MIGRATION_PERCENT:0}
-            - id: monolit
-              uri: ${MONOLITH_URL}
-              predicates:
-                - Path=/health, /api/users, /api/payments, /api/subscriptions
+      routes:
+        - id: movies-service
+          uri: ${MONOLITH_URL}
+          predicates:
+            - Path=/api/movies/**, /api/movies
+          filters:
+            - name: CanaryRouteFilter
+              args:
+                enabled: ${GRADUAL_MIGRATION:false}
+                uri: ${MOVIES_SERVICE_URL}
+                weight: ${MOVIES_MIGRATION_PERCENT:0}
+        - id: monolit
+          uri: ${MONOLITH_URL}
+          predicates:
+            - Path=/health, /api/users, /api/payments, /api/subscriptions
 
 
-logging:
-  level:
-    reactor.netty.http.client: DEBUG
-    reactor.netty.http.server: DEBUG
-    org.springframework.cloud.gateway: DEBUG
-    org.springframework.web.server.adapter.HttpWebHandlerAdapter: DEBUG
 server:
-  port: 8000
+  port: ${PORT}

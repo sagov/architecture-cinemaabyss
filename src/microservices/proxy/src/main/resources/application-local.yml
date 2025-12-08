@@ -1,4 +1,5 @@
-MONOLITH_URL: http://monolit
-MOVIES_SERVICE_URL: http://movies
+MONOLITH_URL: http://localhost:8080
+MOVIES_SERVICE_URL: http://localhost:8081
 MOVIES_MIGRATION_PERCENT: 50
 GRADUAL_MIGRATION: true
+PORT: 8092
