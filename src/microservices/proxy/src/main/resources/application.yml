@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: cinemaBusProxy
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: movies-service
+              uri: ${MONOLITH_URL}
+              predicates:
+                - Path=/api/movies/**, /api/movies
+              filters:
+                - name: CanaryRouteFilter
+                  args:
+                    enabled: ${GRADUAL_MIGRATION:false}
+                    uri: ${MOVIES_SERVICE_URL}
+                    weight: ${MOVIES_MIGRATION_PERCENT:0}
+            - id: monolit
+              uri: ${MONOLITH_URL}
+              predicates:
+                - Path=/health, /api/users, /api/payments, /api/subscriptions
+
+
+server:
+  port: ${PORT}

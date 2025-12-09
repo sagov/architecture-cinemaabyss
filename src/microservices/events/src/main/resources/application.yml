@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: CinemaBusEvents
+
+  cloud:
+    stream:
+      bindings:
+        user:
+          destination: user-events
+        payment:
+          destination: payment-events
+        movie:
+          destination: movie-events
+        movieConsumerProcess-in-0:
+          destination: movie-events
+          group: EventMovieGroup
+        userConsumerProcess-in-0:
+          destination: user-events
+          group: EventUserGroup
+        paymentConsumerProcess-in-0:
+          destination: payment-events
+          group: EventPaymentGroup
+    function:
+      definition: movieConsumerProcess;userConsumerProcess;paymentConsumerProcess
+  kafka:
+    bootstrap-servers:  ${KAFKA_BROKERS}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+server:
+  port: ${PORT}
+
+
+

@@ -1,0 +1,69 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+AddElementTag("microservice", $shape=EightSidedShape(), $bgColor="#E8EAF6", $fontColor="#1A237E")
+AddElementTag("database", $shape=Cylinder(), $bgColor="#E8F5E9", $fontColor="#1B5E20")
+AddElementTag("messageBroker", $shape=Queue(), $bgColor="#FFF3E0", $fontColor="#E65100")
+
+Person(user, "Пользователь", "Пользователь системы")
+
+Container(gateway, "Gateway", "Kong", "внешнее API, Маршрутизация, авторизация, кеш", $tags="microservice")
+
+    Boundary(user_domain, "Пользователи") {
+        Container(user_service, "Сервис пользователей", "Keycloak/Java", "Обработка пользовательских данных, авторизация", $tags="microservice")
+        ContainerDb(user_db, "База пользователей", "PostgreSQL", "Хранение профилей пользователей, учетных данных", $tags="database")
+
+        Container(favorite_service, "Избранное пользователей", "Go", "Избранное видео пользователей", $tags="microservice")
+        ContainerDb(favorite_db, "База избранного", "PostgreSQL", "Хранение избранного пользователей", $tags="database")
+
+        Container(marks_service, "Оценки пользователей", "Go", "Оценки  пользователей", $tags="microservice")
+        ContainerDb(marks_db, "База оценок", "PostgreSQL", "Хранение оценок пользователей к фильмам", $tags="database")
+
+    }
+
+    Boundary(billing_domain, "Биллинговая система") {
+        Container(billing_service, "Сервис биллинга", "Stripe Billing", "Обработка платежей, тарификация, счета", $tags="microservice")
+        ContainerDb(billing_db, "База биллинга", "PostgreSQL", "Хранение транзакций, счетов, подписок", $tags="database")
+    }
+
+    Boundary(catalog, "Каталог") {
+        Container(video_catalog, "Каталог видео", "Go", "Каталог видео. поиск и стриминг видео", $tags="microservice")
+        ContainerDb(video_catalog_db, "База видео", "Elastic", "Каталог видео подготовленные данные из сервисов, полнотекстовый поиск", $tags="database")
+
+        Container(video_service, "Сервис видео", "Go", "Загрузка, хранение  видео и метаданных", $tags="microservice")
+        ContainerDb(video_db, "База видео", "PostgreSQL", "Метаданные видео, актеры, жанры", $tags="database")
+        ContainerDb(video_s3, "Хранилище файлов", "S3", "видео файлы", $tags="database")
+    }
+
+    Boundary(recommendation_domain, "Рекомендательная система") {
+        Container(recommendation_service, "Рекомендательная система", "Python", "Генерация персонализированных рекомендаций", $tags="microservice")
+        ContainerDb(recommendation_db, "База рекомендаций", "PostgreSQL+pgVector", "Модели, векторы признаков, история рекомендаций", $tags="database")
+    }
+
+    Container(kafka, "Брокер сообщений", "Apache Kafka", "Асинхронная коммуникация между сервисами", $tags="messageBroker")
+
+Rel(user, gateway, "", "HTTPS")
+Rel(gateway, user_service, "", "HTTP")
+Rel(gateway, billing_service, "", "HTTP")
+Rel(gateway, video_catalog, "", "HTTP")
+Rel(gateway, recommendation_service, "", "HTTP")
+Rel(gateway, favorite_service, "", "HTTP")
+Rel(gateway, marks_service, "", "HTTP")
+
+Rel(user_service, user_db, "Чтение/запись данных", "SQL")
+Rel(billing_service, billing_db, "Чтение/запись финансовых данных", "SQL")
+Rel(video_service, video_db, "Чтение/запись метаданных видео", "SQL")
+Rel(video_service, video_s3, "сохранение видео", "S3 Protocol")
+Rel(recommendation_service, recommendation_db, "Чтение/запись данных для ML", "SQL")
+Rel(favorite_service, favorite_db, "Чтение/запись данных", "SQL")
+Rel(marks_service, marks_db, "Чтение/запись данных", "SQL")
+Rel(video_catalog, video_catalog_db, "Чтение данных", "SQL")
+
+Rel(user_service, kafka, "данные пользователей", "Kafka Protocol")
+Rel(video_service, kafka, "данные по фильмам", "Kafka Protocol")
+Rel(favorite_service, kafka, "MovieUserFavoriteDto", "Kafka Protocol")
+Rel(marks_service, kafka, "MovieUserMarksDto", "Kafka Protocol")
+Rel(kafka, recommendation_service, "Слушает события пользователя, фильмы", "Kafka Protocol")
+Rel(kafka, video_catalog, "Слушает изменения по фильмам и оценкам и подготавливает данные", "Kafka Protocol")
+
+@enduml
