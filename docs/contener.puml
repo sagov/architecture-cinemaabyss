@@ -32,6 +32,7 @@ Container(gateway, "Gateway", "Kong", "внешнее API, Маршрутиза�
 
         Container(video_service, "Сервис видео", "Go", "Загрузка, хранение  видео и метаданных", $tags="microservice")
         ContainerDb(video_db, "База видео", "PostgreSQL", "Метаданные видео, актеры, жанры", $tags="database")
+        ContainerDb(video_s3, "Хранилище файлов", "S3", "видео файлы", $tags="database")
     }
 
     Boundary(recommendation_domain, "Рекомендательная система") {
@@ -52,6 +53,7 @@ Rel(gateway, marks_service, "", "HTTP")
 Rel(user_service, user_db, "Чтение/запись данных", "SQL")
 Rel(billing_service, billing_db, "Чтение/запись финансовых данных", "SQL")
 Rel(video_service, video_db, "Чтение/запись метаданных видео", "SQL")
+Rel(video_service, video_s3, "сохранение видео", "S3 Protocol")
 Rel(recommendation_service, recommendation_db, "Чтение/запись данных для ML", "SQL")
 Rel(favorite_service, favorite_db, "Чтение/запись данных", "SQL")
 Rel(marks_service, marks_db, "Чтение/запись данных", "SQL")
