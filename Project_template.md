@@ -63,6 +63,7 @@
 ![test screen](docs/test_screen.png)
 ![ui_kafka_screen1](docs/ui_kafka_screen1.png)
 ![ui_kafka_screen2](docs/ui_kafka_screen2.png)
+Лаг слушателя
 ![ui_kafka_screen3](docs/ui_kafka_screen3.png)
 
 # Задание 3

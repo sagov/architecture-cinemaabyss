@@ -1,4 +1,4 @@
-package com.yapracticum.cinemaabus;
+package com.yapracticum.cinemaabus.filter;
 
 import lombok.Getter;
 import lombok.Setter;
